@@ -1,8 +1,8 @@
 name: Keep the demo awake
 
 # Community Cloud sleeps an app after roughly half a day without traffic and needs
-# a click to wake it. Four-hourly puts three visits inside that window, so a run
-# that GitHub delays or drops (scheduled runs are best effort) costs nothing.
+# a click to wake it. Every second hour, because GitHub drops and delays scheduled
+# runs. A four-hourly cron left gaps of 18 and 20 hours in Nov 2026.
 #
 # This drives a real browser rather than curl. Every HTTP path on the app, health
 # endpoints included, is answered by Streamlit's edge with the same 9.8KB shell,
@@ -10,7 +10,7 @@ name: Keep the demo awake
 # The session websocket a browser opens is what does.
 on:
   schedule:
-    - cron: "23 */4 * * *"
+    - cron: "23 */2 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -65,7 +65,8 @@ jobs:
               wake = re.compile(r"get this app back up|wake it up", re.I)
               try:
                   page.get_by_role("button", name=wake).click(timeout=10_000)
-                  print("app was asleep, clicked wake")
+                  # Annotated so a missed window shows on the run summary.
+                  print("::warning::App was asleep; clicked wake")
               except Exception:
                   pass
 
